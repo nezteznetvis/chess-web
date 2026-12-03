@@ -1,0 +1,281 @@
+/* ===== สี และขนาดหลัก (แก้ที่นี่ที่เดียว) ===== */
+:root {
+  --bs: min(92vw, 560px);   /* ขนาดกระดาน */
+  --bg: #1d2329;            /* พื้นหลังหน้าเว็บ */
+  --panel: #27303a;         /* พื้นหลังแผงด้านข้าง */
+  --ink: #e8edf1;           /* สีตัวอักษร */
+  --mute: #93a1ae;          /* สีตัวอักษรรอง */
+  --l: #dde5ea;             /* ช่องสีอ่อน */
+  --d: #6c879b;             /* ช่องสีเข้ม */
+  --acc: #e3b341;           /* สีเน้น (ปุ่ม, ไฮไลต์) */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 960px;
+}
+
+/* ===== กระดาน ===== */
+#left {
+  width: var(--bs);
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: var(--bs);
+  height: var(--bs);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* ช่องแต่ละช่อง */
+.sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: calc(var(--bs) / 8 * .78);  /* ขนาดตัวหมาก */
+  line-height: 1;
+}
+
+.sq.l { background: var(--l); }
+.sq.d { background: var(--d); }
+
+/* ===== ไฮไลต์บนช่อง ===== */
+.sq.last::before,
+.sq.sel::before,
+.sq.chk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.sq.last::before {            /* มือเดินล่าสุด */
+  background: rgba(227, 179, 65, .45);
+}
+
+.sq.sel::before {             /* ช่องที่เลือกอยู่ */
+  background: rgba(227, 179, 65, .8);
+}
+
+.sq.chk::before {             /* ราชาโดนรุก */
+  background: radial-gradient(circle, rgba(214, 48, 48, .9), rgba(214, 48, 48, 0) 72%);
+}
+
+.sq.hint::after {             /* จุดบอกช่องที่เดินได้ */
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(20, 30, 40, .35);
+}
+
+.sq.hint.cap::after {         /* วงแหวนบอกช่องที่กินได้ */
+  width: 90%;
+  height: 90%;
+  background: none;
+  border: 5px solid rgba(20, 30, 40, .35);
+}
+
+/* ===== ตัวหมาก ===== */
+.p {
+  position: relative;
+  z-index: 1;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+}
+
+.p.w {                        /* หมากขาว */
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 1px #000;
+}
+
+.p.b {                        /* หมากดำ */
+  color: #14181c;
+  text-shadow: 0 0 1px rgba(255, 255, 255, .5);
+}
+
+/* ===== เลขแถว / ตัวอักษรคอลัมน์ ===== */
+.c {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  opacity: .75;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.c.r { top: 3px; left: 3px; }
+.c.f { bottom: 3px; right: 4px; }
+
+.sq.l .c { color: var(--d); }
+.sq.d .c { color: var(--l); }
+
+/* ===== แถบประเมินความได้เปรียบ ===== */
+#evalbar {
+  height: 10px;
+  margin-top: 10px;
+  background: #14181c;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+
+#fill {
+  height: 100%;
+  width: 50%;
+  background: #f1f4f6;
+  transition: width .4s;
+}
+
+#evaltxt {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 4px;
+}
+
+/* ===== แผงด้านขวา ===== */
+aside {
+  flex: 1 1 260px;
+  max-width: 340px;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+#status {
+  min-height: 3em;
+  font-weight: 600;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--mute);
+  margin-bottom: 4px;
+}
+
+select,
+input[type=range] {
+  width: 100%;
+}
+
+select {
+  padding: 6px;
+  background: #1d2329;
+  color: var(--ink);
+  border: 1px solid #3a4651;
+  border-radius: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+/* ===== ปุ่ม ===== */
+button {
+  flex: 1;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--acc);
+  color: #1d2329;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.alt {
+  background: #3a4651;
+  color: var(--ink);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* ===== รายการมือเดิน ===== */
+#moves {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.8;
+}
+
+#moves b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ===== popup เลือกตัวเลื่อนขั้น ===== */
+#promo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+#promo.show {
+  display: flex;
+}
+
+#promo div {
+  background: var(--panel);
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+}
+
+#promo button {
+  font-size: 40px;
+  padding: 4px 14px;
+  line-height: 1.2;
+  background: var(--l);
+  color: #14181c;
+}
