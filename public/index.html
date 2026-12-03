@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>หมากรุกสากล เล่นกับ Stockfish</title>
+<title>play chess with Stockfish</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <section id="left">
-    <div id="board" aria-label="กระดานหมากรุก"></div>
+    <div id="board" aria-label="chess board"></div>
     <div id="evalbar"><div id="fill"></div></div>
-    <div id="evaltxt">ความได้เปรียบ: -</div>
+    <div id="evaltxt">Advantage: -</div>
   </section>
   <aside>
-    <h1>หมากรุกสากล</h1>
+    <h1>Chess</h1>
     <div id="status" aria-live="polite"></div>
     <div>
-      <label for="side">คุณเล่นฝ่าย</label>
-      <select id="side"><option value="w">ขาว (เดินก่อน)</option><option value="b">ดำ</option></select>
+      <label for="side">you play</label>
+      <select id="side"><option value="w">White (moves first)</option><option value="b">Black</option></select>
     </div>
     <div>
-      <label for="lvl">ความเก่งของบอท: <span id="lvlv">8</span> / 20</label>
+      <label for="lvl">Bot level: <span id="lvlv">8</span> / 20</label>
       <input id="lvl" type="range" min="0" max="20" value="8">
     </div>
     <div class="row">
-      <button id="new">เริ่มเกมใหม่</button>
-      <button id="undo" class="alt">ย้อนตา</button>
+      <button id="new">New game</button>
+      <button id="undo" class="alt">Reset moves</button>
     </div>
     <div id="moves"></div>
   </aside>
@@ -81,10 +81,10 @@ function renderMoves() {
 function setStatus(msg) { $('#status').textContent = msg; }
 
 function updateStatus() {
-  if (game.isCheckmate()) return setStatus(`รุกจน! ${game.turn() === 'w' ? 'ดำ' : 'ขาว'} ชนะ`);
-  if (game.isDraw()) return setStatus('เสมอ');
+  if (game.isCheckmate()) return setStatus(`Check Mate! ${game.turn() === 'w' ? 'black' : 'white'} win`);
+  if (game.isDraw()) return setStatus('Draw');
   const mine = game.turn() === me;
-  setStatus((mine ? 'ตาคุณ' : 'ตาบอท') + (game.isCheck() ? ' (โดนรุก)' : ''));
+  setStatus((mine ? 'your turn' : 'bot turn') + (game.isCheck() ? ' (โดนรุก)' : ''));
 }
 
 async function api(url, body) {
@@ -97,7 +97,7 @@ async function api(url, body) {
 async function botTurn() {
   if (game.isGameOver() || game.turn() === me) return;
   const id = gid;
-  busy = true; setStatus('บอทกำลังคิด...'); render();
+  busy = true; setStatus('bot thinking...'); render();
   try {
     const d = await api('/api/bestmove', { fen: game.fen(), level: +$('#lvl').value, movetime: 700 });
     if (id !== gid) return; // เริ่มเกมใหม่/ย้อนตาระหว่างรอ
@@ -151,8 +151,8 @@ async function updateEval() {
   try {
     const d = await api('/api/evaluate', { fen: game.fen() });
     let pct, txt;
-    if (d.mate !== undefined) { pct = d.mate > 0 ? 100 : 0; txt = `รุกจนใน ${Math.abs(d.mate)} ตา (${d.mate > 0 ? 'ขาว' : 'ดำ'})`; }
-    else { pct = 100 / (1 + Math.exp(-d.cp / 400)); txt = `ความได้เปรียบ: ${d.cp > 0 ? '+' : ''}${(d.cp / 100).toFixed(1)} (บวก = ขาวนำ)`; }
+    if (d.mate !== undefined) { pct = d.mate > 0 ? 100 : 0; txt = `checkmate in ${Math.abs(d.mate)} move (${d.mate > 0 ? 'white' : 'black'})`; }
+    else { pct = 100 / (1 + Math.exp(-d.cp / 400)); txt = `Advantage: ${d.cp > 0 ? '+' : ''}${(d.cp / 100).toFixed(1)} (plus = white)`; }
     $('#fill').style.width = pct + '%';
     $('#evaltxt').textContent = txt;
   } catch { /* ไม่แสดง error ถ้าประเมินไม่ได้ */ }
@@ -160,7 +160,7 @@ async function updateEval() {
 
 function newGame() {
   gid++; busy = false; game = new Chess(); me = $('#side').value; sel = null; last = null;
-  $('#fill').style.width = '50%'; $('#evaltxt').textContent = 'ความได้เปรียบ: -';
+  $('#fill').style.width = '50%'; $('#evaltxt').textContent = 'Advantage: -';
   render(); updateStatus(); botTurn();
 }
 
